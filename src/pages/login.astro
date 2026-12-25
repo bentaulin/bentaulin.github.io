@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#10100f" />
+    <title>Logg inn — Mitt dashboard</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #10100f;
+        --surface: #181817;
+        --border: #2b2b28;
+        --text: #f4f2ee;
+        --muted: #9c9b95;
+        --accent: #ff7138;
+        --error: #e88475;
+        font-family: "DM Sans", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        display: grid;
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        place-items: center;
+        background:
+          radial-gradient(ellipse at 50% 20%, rgba(255, 113, 56, 0.08), transparent 25rem),
+          var(--bg);
+        color: var(--text);
+      }
+      button, input { font: inherit; }
+      .login-wrap { width: min(420px, calc(100% - 32px)); }
+      .brand { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 24px; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; }
+      .brand-mark { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: var(--accent); color: #17110e; }
+      .brand-mark svg { width: 18px; height: 18px; }
+      .card { border: 1px solid var(--border); border-radius: 18px; padding: 28px; background: var(--surface); box-shadow: 0 24px 80px rgba(0,0,0,.28); }
+      .kicker { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+      h1 { margin: 8px 0; font-family: Manrope, sans-serif; font-size: 26px; letter-spacing: -.05em; }
+      .intro { margin: 0 0 22px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+      form { display: grid; gap: 14px; }
+      label { display: grid; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 600; }
+      input { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #111110; color: var(--text); }
+      input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      button { min-height: 44px; margin-top: 4px; border: 0; border-radius: 10px; background: var(--accent); color: #1b120e; font-weight: 700; cursor: pointer; }
+      button:hover { filter: brightness(1.08); }
+      .message { min-height: 18px; margin: 14px 0 0; color: var(--error); font-size: 11px; line-height: 1.5; }
+      .note { margin: 20px 0 0; color: var(--muted); font-size: 10px; text-align: center; }
+      @media (max-width: 420px) { .card { padding: 22px; } }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="login-wrap">
+      <a class="brand" href="/login/" aria-label="Mitt dashboard">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5 10 6l4 7 2-3.5 4 8H4Z" /><path d="m8 17.5 3-5.8" /></svg>
+        </span>
+        <span>Mitt dashboard</span>
+      </a>
+      <section class="card" aria-labelledby="login-title">
+        <span class="kicker">Privat område</span>
+        <h1 id="login-title">Logg inn</h1>
+        <p class="intro">Logg inn med e-postadressen og passordet til den godkjente dashboard-kontoen.</p>
+        <form method="post" action="/api/auth/login">
+          <label for="email">E-postadresse
+            <input id="email" name="email" type="email" autocomplete="username" maxlength="254" required />
+          </label>
+          <label for="password">Passord
+            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required />
+          </label>
+          <button type="submit">Logg inn</button>
+        </form>
+        <p class="message" id="login-message" role="status" aria-live="polite"></p>
+        <p class="note">Kun den godkjente eierkontoen får tilgang.</p>
+      </section>
+    </main>
+    <script>
+      const messages = {
+        setup: "Innlogging er ikke ferdig konfigurert. Sett opp Supabase og Cloudflare-variablene først.",
+        invalid: "Innlogging mislyktes. Kontroller opplysningene og prøv igjen.",
+        service: "Innloggingstjenesten er midlertidig utilgjengelig. Prøv igjen senere.",
+        session: "Økten er utløpt eller har ikke tilgang. Logg inn på nytt.",
+      };
+      const query = new URLSearchParams(location.search);
+      const message = document.getElementById("login-message");
+      message.textContent = messages[query.get("error")] ?? "";
+      if (query.get("signedOut") === "1") message.textContent = "Du er logget ut.";
+      if (query.get("signedOut") === "local") {
+        message.textContent = "Du er logget ut av denne nettleseren. Supabase kunne ikke bekrefte tilbakekalling av økten.";
+      }
+
+      fetch("/api/auth/status", { headers: { Accept: "application/json" } })
+        .then((response) => response.json())
+        .then((status) => {
+          if (!status.configured && !message.textContent) message.textContent = messages.setup;
+        })
+        .catch(() => {
+          if (!message.textContent) message.textContent = "Kunne ikke kontrollere innloggingsoppsettet.";
+        });
+    </script>
+  </body>
+</html>

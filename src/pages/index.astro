@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Et personlig dashboard for formue, fjellturer, gjøremål og vær."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#10100f" />
+    <title>Oversikt — Mitt dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #10100f;
+        --surface: #181817;
+        --surface-raised: #1e1e1c;
+        --surface-soft: #222220;
+        --border: #2b2b28;
+        --text: #f4f2ee;
+        --muted: #9c9b95;
+        --dim: #6f6f69;
+        --accent: #ff7138;
+        --accent-soft: rgba(255, 113, 56, 0.12);
+        --green: #98c9a1;
+        --yellow: #e7bd72;
+        --red: #e88475;
+        --radius: 18px;
+        font-family: "DM Sans", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+      body {
+        min-width: 320px;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 86% 0%, rgba(255, 113, 56, 0.065), transparent 28rem),
+          var(--bg);
+        color: var(--text);
+      }
+      button, a { color: inherit; font: inherit; }
+      button { cursor: pointer; }
+      a { text-decoration: none; }
+      button:focus-visible, a:focus-visible, input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .shell { width: min(1440px, 100% - 64px); margin-inline: auto; }
+
+      .topbar {
+        position: sticky;
+        z-index: 5;
+        top: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+        background: rgba(16, 16, 15, 0.9);
+        backdrop-filter: blur(18px);
+      }
+      .topbar-inner {
+        display: flex;
+        min-height: 76px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .brand { display: inline-flex; align-items: center; gap: 11px; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; letter-spacing: -0.035em; }
+      .brand-mark { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 10px; background: var(--accent); color: #17110e; }
+      .brand-mark svg { width: 18px; height: 18px; }
+      .nav { display: flex; align-items: center; gap: 28px; }
+      .nav a { color: var(--muted); font-size: 13px; transition: color 160ms ease; }
+      .nav a:hover, .nav a[aria-current="page"] { color: var(--text); }
+      .topbar-right { display: flex; align-items: center; gap: 14px; }
+      .logout-form { margin: 0; }
+      .logout-button { border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px; background: transparent; color: var(--muted); font-size: 11px; transition: border-color 160ms ease, color 160ms ease; }
+      .logout-button:hover { border-color: var(--accent); color: var(--text); }
+      .demo-pill, .eyebrow-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1px solid rgba(255, 113, 56, 0.22);
+        border-radius: 999px;
+        padding: 6px 10px;
+        background: var(--accent-soft);
+        color: #ff9a70;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.075em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .demo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+      .avatar { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #393632; border-radius: 50%; background: #292521; color: #e8a181; font-size: 12px; font-weight: 700; }
+
+      main { padding: 38px 0 64px; }
+      .welcome {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 27px;
+      }
+      .welcome h1 { margin: 4px 0 7px; font-family: Manrope, sans-serif; font-size: clamp(29px, 3.5vw, 40px); font-weight: 700; letter-spacing: -0.065em; line-height: 1.15; }
+      .welcome p { margin: 0; color: var(--muted); font-size: 14px; }
+      .welcome-kicker { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+      .date-chip { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+      .date-chip svg { width: 16px; height: 16px; color: var(--accent); }
+
+      .dashboard-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+      .card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.018), transparent 65%), var(--surface);
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.11);
+      }
+      .card-pad { padding: 20px; }
+      .wealth-card { grid-column: span 7; }
+      .goal-card { grid-column: span 5; }
+      .weather-card { grid-column: span 7; }
+      .resort-card { grid-column: span 5; }
+      .todo-card { grid-column: span 5; }
+      .countdown-card { grid-column: span 4; }
+      .shortcut-card { grid-column: span 3; }
+      .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+      .heading-left { display: flex; min-width: 0; align-items: center; gap: 11px; }
+      .icon-wrap { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255, 113, 56, 0.16); border-radius: 11px; background: var(--accent-soft); color: var(--accent); }
+      .icon-wrap svg { width: 18px; height: 18px; }
+      .heading-copy { min-width: 0; }
+      .heading-copy h2 { overflow: hidden; margin: 0; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: -0.025em; text-overflow: ellipsis; white-space: nowrap; }
+      .heading-copy p { margin: 3px 0 0; color: var(--dim); font-size: 11px; }
+      .text-button { display: inline-flex; align-items: center; gap: 6px; border: 0; padding: 6px 0; background: transparent; color: var(--muted); font-size: 11px; transition: color 160ms ease; }
+      .text-button:hover { color: var(--accent); }
+      .text-button svg { width: 14px; height: 14px; }
+      .action-button, .icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 113, 56, 0.35);
+        border-radius: 9px;
+        padding: 8px 10px;
+        background: var(--accent-soft);
+        color: #ff9a70;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .action-button:hover, .icon-button:hover { border-color: var(--accent); color: var(--text); }
+      .action-button-subtle { border-color: var(--border); background: transparent; color: var(--muted); }
+      .section-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+      .icon-button { width: 32px; height: 32px; padding: 0; font-size: 19px; }
+      .data-message { margin: 18px 0 0; border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; color: var(--muted); font-size: 12px; }
+      .data-message[data-state="error"], .form-error { border-color: rgba(232, 132, 117, 0.4); color: var(--red); }
+      .data-message[hidden], .form-error[hidden] { display: none; }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 5px 8px;
+        color: var(--muted);
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+      }
+      .tag .demo-dot { width: 5px; height: 5px; }
+
+      .wealth-card { position: relative; }
+      .wealth-card::after { position: absolute; top: -60px; right: 0; width: 230px; height: 200px; border-radius: 50%; background: rgba(255, 113, 56, 0.055); content: ""; filter: blur(55px); pointer-events: none; }
+      .wealth-card > * { position: relative; z-index: 1; }
+      .wealth-summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 8px 0 16px; }
+      .amount-label { margin-bottom: 4px; color: var(--muted); font-size: 11px; }
+      .amount-row { display: flex; align-items: center; gap: 12px; }
+      .amount { font-family: Manrope, sans-serif; font-size: clamp(27px, 3.4vw, 38px); font-weight: 700; letter-spacing: -0.06em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      .visibility-button { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); color: var(--muted); }
+      .visibility-button:hover { color: var(--text); }
+      .visibility-button svg { width: 16px; height: 16px; }
+      .change { display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; color: var(--green); font-size: 11px; font-weight: 600; }
+      .change svg { width: 14px; height: 14px; }
+      .period-select { border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; background: var(--surface-raised); color: var(--muted); font-size: 10px; }
+      .chart-wrap { position: relative; height: 126px; margin-top: 3px; }
+      .chart-wrap svg { width: 100%; height: 100%; overflow: visible; }
+      .chart-grid line { stroke: #30302d; stroke-dasharray: 3 6; }
+      .chart-labels { display: flex; justify-content: space-between; margin-top: 3px; color: var(--dim); font-size: 9px; }
+      .wealth-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--border); }
+      .foot-note { color: var(--dim); font-size: 10px; }
+      .foot-note strong { color: var(--muted); font-weight: 600; }
+      .record-list { display: grid; gap: 7px; }
+      .record-list:empty::after { content: "Ingen registreringer ennå."; color: var(--dim); font-size: 10px; padding: 2px 0 9px; }
+      .data-row { display: flex; min-width: 0; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding: 9px 0; }
+      .data-row:last-child { border-bottom: 0; }
+      .data-row-copy { min-width: 0; flex: 1; }
+      .data-row-copy strong { display: block; overflow: hidden; font-size: 11px; font-weight: 600; text-overflow: ellipsis; }
+      .data-row-copy small { display: block; margin-top: 3px; color: var(--dim); font-size: 9px; line-height: 1.45; overflow-wrap: anywhere; }
+      .data-row-value { flex: 0 0 auto; font-size: 11px; font-variant-numeric: tabular-nums; }
+      .row-actions { display: flex; flex: 0 0 auto; gap: 4px; }
+      .row-actions button { border: 0; padding: 5px 6px; background: transparent; color: var(--muted); font-size: 9px; }
+      .row-actions button:hover { color: var(--accent); }
+      .list-subheading { margin: 13px 0 6px; color: var(--muted); font-size: 10px; font-weight: 700; }
+      .list-subheading:first-child { margin-top: 0; }
+      .wealth-card .record-list { max-height: 225px; overflow-y: auto; padding-right: 4px; }
+      .wealth-card .record-list:empty::after { content: "Legg inn dato, kategori og beløp for å starte oversikten."; }
+      .todo-item { gap: 8px; }
+      .todo-copy { min-width: 0; flex: 1; }
+      .todo-item.is-done .todo-copy strong { color: var(--dim); text-decoration: line-through; }
+      .todo-check { width: 20px; height: 20px; flex: 0 0 auto; }
+      .todo-check svg { width: 12px; height: 12px; }
+      .countdown-list:empty::after { content: "Ingen nedtellinger ennå."; color: var(--dim); font-size: 10px; }
+      .shortcut-add { margin-bottom: 10px; }
+      .shortcut-entry { display: flex; min-width: 0; align-items: center; gap: 5px; }
+      .shortcut-entry .shortcut { min-width: 0; flex: 1; }
+      .shortcut-entry .row-actions { flex-direction: column; }
+      .shortcut-entry .row-actions button { padding: 4px; }
+      .shortcut-list:empty::after { content: "Ingen snarveier ennå."; color: var(--dim); font-size: 10px; }
+
+      .editor-dialog { width: min(460px, calc(100% - 28px)); max-height: min(90vh, 720px); overflow: auto; border: 1px solid var(--border); border-radius: 18px; padding: 0; background: var(--surface); color: var(--text); box-shadow: 0 20px 70px rgba(0, 0, 0, 0.55); }
+      .editor-dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); }
+      .editor-form { display: grid; gap: 15px; padding: 22px; }
+      .dialog-heading, .dialog-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .dialog-heading h2 { margin: 0; font-family: Manrope, sans-serif; font-size: 18px; }
+      .dialog-actions { justify-content: flex-end; padding-top: 4px; }
+      .editor-fields { display: grid; gap: 12px; }
+      .editor-field { display: grid; gap: 5px; color: var(--muted); font-size: 11px; }
+      .editor-field input, .editor-field textarea { width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 10px 11px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+      .editor-field textarea { min-height: 90px; resize: vertical; }
+      .editor-field input:focus, .editor-field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .form-error { margin: 0; font-size: 11px; line-height: 1.5; }
+
+      .goal-card { display: flex; flex-direction: column; }
+      .goal-content { display: flex; flex: 1; flex-direction: column; justify-content: center; }
+      .goal-target, .goal-description, .progress-heading, .progress-track, .goal-footer { display: none; }
+      .goal-target { display: flex; align-items: center; gap: 15px; margin: 8px 0 17px; }
+      .mountain-art { display: grid; width: 58px; height: 58px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255, 113, 56, 0.18); border-radius: 16px; background: linear-gradient(145deg, rgba(255, 113, 56, 0.14), rgba(255, 113, 56, 0.035)); color: var(--accent); }
+      .mountain-art svg { width: 28px; height: 28px; }
+      .goal-target small { display: block; margin-bottom: 5px; color: var(--muted); font-size: 10px; }
+      .goal-target strong { font-family: Manrope, sans-serif; font-size: 20px; letter-spacing: -0.04em; }
+      .goal-description { margin: 0 0 19px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+      .progress-heading { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--muted); font-size: 10px; }
+      .progress-heading strong { color: var(--text); font-weight: 600; }
+      .progress-track { height: 6px; overflow: hidden; border-radius: 99px; background: #30302d; }
+      .progress-track span { display: block; width: 64%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f7582e, #ffae67); }
+      .goal-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--dim); font-size: 9px; }
+
+      .weather-sites { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .weather-place { min-width: 0; padding: 15px; border: 1px solid var(--border); border-radius: 14px; background: rgba(255, 255, 255, 0.012); }
+      .place-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .place-name { font-family: Manrope, sans-serif; font-size: 13px; font-weight: 700; }
+      .weather-icon { color: var(--yellow); }
+      .weather-icon svg { width: 23px; height: 23px; }
+      .temperature { margin: 12px 0 2px; font-family: Manrope, sans-serif; font-size: 29px; font-weight: 700; letter-spacing: -0.07em; }
+      .weather-summary { color: var(--muted); font-size: 10px; }
+      .sun-times { display: flex; gap: 15px; margin-top: 15px; padding-top: 11px; border-top: 1px solid var(--border); }
+      .sun-time { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 9px; }
+      .sun-time svg { width: 13px; height: 13px; color: var(--accent); }
+      .source-error { margin: 8px 0 0; color: var(--red); font-size: 9px; line-height: 1.5; }
+      .source-error[hidden] { display: none; }
+      .weather-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 9px; color: var(--dim); font-size: 8px; }
+      .source-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; color: var(--dim); font-size: 9px; }
+      .source-footer a { color: var(--muted); text-decoration: underline; text-decoration-color: #55544f; text-underline-offset: 3px; }
+      .source-footer a:hover { color: var(--accent); }
+      .update-line { display: inline-flex; align-items: center; gap: 6px; }
+      .update-line svg { width: 12px; height: 12px; }
+
+      .resort-card .section-heading { margin-bottom: 14px; }
+      .resort-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; border: 1px solid rgba(231, 189, 114, 0.15); border-radius: 12px; padding: 10px 11px; background: rgba(231, 189, 114, 0.045); }
+      .warning-label { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 700; }
+      .warning-label svg { width: 16px; height: 16px; color: var(--yellow); }
+      .warning-level { flex: 0 0 auto; color: var(--yellow); font-size: 10px; font-weight: 700; text-align: right; }
+      .warning-level[data-danger="1"] { color: var(--green); }
+      .warning-level[data-danger="3"], .warning-level[data-danger="4"], .warning-level[data-danger="5"] { color: var(--red); }
+      .region-note { margin: 0 0 12px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+      .region-note strong { color: var(--text); font-weight: 600; }
+      .warning-summary { margin: 0 0 12px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+      .warning-link { display: inline-flex; margin: -2px 0 12px; color: var(--accent); font-size: 10px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+      .warning-link[hidden] { display: none; }
+      .resort-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+      .resort-stat { padding: 10px 6px; border: 1px solid var(--border); border-radius: 11px; text-align: center; }
+      .resort-stat strong { display: block; margin-bottom: 4px; font-family: Manrope, sans-serif; font-size: 15px; }
+      .resort-stat span { display: block; color: var(--dim); font-size: 8px; line-height: 1.35; }
+      .resort-source { margin-top: 12px; }
+
+      .todo-list { display: grid; gap: 0; }
+      .todo-item { display: flex; align-items: center; gap: 11px; padding: 11px 1px; border-bottom: 1px solid var(--border); }
+      .todo-item:last-child { padding-bottom: 0; border-bottom: 0; }
+      .todo-check { display: grid; width: 17px; height: 17px; flex: 0 0 auto; place-items: center; border: 1px solid #494943; border-radius: 5px; background: transparent; color: #151513; transition: background 150ms ease, border-color 150ms ease; }
+      .todo-check svg { width: 12px; height: 12px; opacity: 0; }
+      .todo-item.is-done .todo-check { border-color: var(--accent); background: var(--accent); }
+      .todo-item.is-done .todo-check svg { opacity: 1; }
+      .todo-copy { min-width: 0; flex: 1; }
+      .todo-copy strong { display: block; overflow: hidden; font-size: 11px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+      .todo-item.is-done .todo-copy strong { color: var(--dim); text-decoration: line-through; }
+      .todo-copy small { display: block; margin-top: 3px; color: var(--dim); font-size: 9px; }
+      .due { flex: 0 0 auto; color: var(--muted); font-size: 9px; }
+      .due.urgent { color: var(--red); }
+
+      .countdown-list { display: grid; gap: 9px; }
+      .countdown-item { display: flex; align-items: center; gap: 11px; border: 1px solid var(--border); border-radius: 13px; padding: 11px; background: rgba(255, 255, 255, 0.012); }
+      .countdown-date { display: grid; width: 40px; height: 42px; flex: 0 0 auto; align-content: center; justify-items: center; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+      .countdown-date strong { font-family: Manrope, sans-serif; font-size: 15px; line-height: 1; }
+      .countdown-date span { margin-top: 4px; font-size: 8px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
+      .countdown-copy { min-width: 0; flex: 1; }
+      .countdown-copy strong { display: block; overflow: hidden; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+      .countdown-copy small { display: block; margin-top: 4px; color: var(--dim); font-size: 9px; }
+      .countdown-days { text-align: right; }
+      .countdown-days strong { display: block; color: var(--text); font-family: Manrope, sans-serif; font-size: 16px; }
+      .countdown-days span { color: var(--dim); font-size: 8px; }
+
+      .shortcut-card .section-heading { margin-bottom: 14px; }
+      .shortcut-list { display: grid; gap: 8px; }
+      .shortcut {
+        display: flex;
+        min-height: 47px;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 9px 10px;
+        background: rgba(255, 255, 255, 0.012);
+        transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+      }
+      .shortcut:hover { transform: translateY(-1px); border-color: rgba(255, 113, 56, 0.4); background: var(--accent-soft); }
+      .shortcut-icon { display: grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; border-radius: 9px; background: #292724; color: var(--accent); }
+      .shortcut-icon svg { width: 15px; height: 15px; }
+      .shortcut-label { min-width: 0; flex: 1; overflow: hidden; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+      .shortcut-arrow { width: 13px; height: 13px; flex: 0 0 auto; color: var(--dim); }
+      .shortcut-hint { margin: 12px 0 0; color: var(--dim); font-size: 9px; line-height: 1.5; }
+
+      .footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 0 3px; color: var(--dim); font-size: 9px; }
+      .footer strong { color: var(--muted); font-weight: 500; }
+
+      @media (max-width: 1050px) {
+        .shell { width: min(100% - 40px, 900px); }
+        .wealth-card, .weather-card { grid-column: span 7; }
+        .goal-card, .resort-card { grid-column: span 5; }
+        .todo-card { grid-column: span 6; }
+        .countdown-card { grid-column: span 6; }
+        .shortcut-card { grid-column: span 12; }
+        .shortcut-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .shortcut-hint { margin-top: 9px; }
+      }
+      @media (max-width: 700px) {
+        .shell { width: calc(100% - 32px); }
+        .topbar-inner { min-height: 66px; gap: 12px; }
+        .nav { max-width: 48vw; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+        .nav::-webkit-scrollbar { display: none; }
+        .nav a { flex: 0 0 auto; font-size: 11px; }
+        .demo-pill { padding: 5px 7px; font-size: 8px; }
+        .avatar { display: none; }
+        main { padding-top: 29px; }
+        .welcome { align-items: flex-start; }
+        .welcome p { max-width: 340px; font-size: 12px; line-height: 1.55; }
+        .date-chip { display: none; }
+        .dashboard-grid { gap: 12px; }
+        .wealth-card, .goal-card, .weather-card, .resort-card, .todo-card, .countdown-card, .shortcut-card { grid-column: span 12; }
+        .card-pad { padding: 17px; }
+        .goal-content { min-height: 205px; }
+        .shortcut-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #fjell .section-heading { align-items: flex-start; flex-wrap: wrap; }
+        #fjell .section-actions { width: 100%; justify-content: flex-start; margin-left: 47px; }
+      }
+      @media (max-width: 410px) {
+        .shell { width: calc(100% - 24px); }
+        .topbar-inner { gap: 8px; }
+        .brand { gap: 7px; font-size: 13px; }
+        .brand-mark { width: 28px; height: 28px; }
+        .nav { max-width: 43vw; gap: 12px; }
+        .nav a { font-size: 10px; }
+        .heading-copy h2 { font-size: 13px; }
+        .weather-sites { gap: 8px; }
+        .weather-place { padding: 12px 10px; }
+        .sun-times { gap: 9px; }
+        .sun-time { font-size: 8px; }
+        .resort-stats { gap: 5px; }
+        .resort-stat { padding-inline: 3px; }
+        .footer { align-items: flex-start; flex-direction: column; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="brand" href="#oversikt" aria-label="Dashboard, til toppen">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5 10 6l4 7 2-3.5 4 8H4Z" /><path d="m8 17.5 3-5.8" /></svg>
+          </span>
+          <span>Mitt dashboard</span>
+        </a>
+        <nav class="nav" aria-label="Hovedmeny">
+          <a href="#oversikt" aria-current="page">Oversikt</a>
+          <a href="#fjell">Fjell</a>
+          <a href="#oppgaver">Oppgaver</a>
+          <a href="#snarveier">Snarveier</a>
+        </nav>
+        <div class="topbar-right">
+          <form class="logout-form" method="post" action="/api/auth/logout">
+            <button class="logout-button" type="submit">Logg ut</button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <main id="oversikt" class="shell">
+      <section class="welcome" aria-labelledby="welcome-title">
+        <div>
+          <div class="welcome-kicker">Personlig oversikt</div>
+          <h1 id="welcome-title">God dag <span aria-hidden="true">✳</span></h1>
+          <p>En rolig oversikt over det som betyr noe for deg.</p>
+        </div>
+        <div class="date-chip" aria-label="Dato">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
+          <span id="today-date">Dato</span>
+        </div>
+      </section>
+      <p class="data-message" id="dashboard-data-message" role="status" aria-live="polite" hidden></p>
+
+      <div class="dashboard-grid">
+        <section class="card wealth-card card-pad" aria-labelledby="wealth-title">
+          <div class="section-heading">
+            <div class="heading-left">
+              <span class="icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /><path d="M7 6V4h12v2" /></svg>
+              </span>
+              <div class="heading-copy"><h2 id="wealth-title">Formue</h2><p>Oversikt over registrerte verdier</p></div>
+            </div>
+            <button class="action-button" type="button" data-create="wealth_entries">Legg til beløp</button>
+          </div>
+          <div class="wealth-summary">
+            <div>
+              <div class="amount-label">Samlet formue · siste verdi per kategori</div>
+              <div class="amount-row">
+                <strong class="amount" id="wealth-amount">—</strong>
+                <button class="visibility-button" id="toggle-wealth" type="button" aria-label="Skjul beløpet" aria-pressed="false">
+                  <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                </button>
+              </div>
+              <span class="change">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15 6-6 4 4 6-7" /><path d="M14 6h6v6" /></svg>
+                <span id="wealth-trend" style="color: var(--dim); font-weight: 400;">Utvikling vises når du registrerer verdier</span>
+              </span>
+            </div>
+            <span class="tag">NOK</span>
+          </div>
+          <div class="chart-wrap" id="wealth-chart-wrap" role="img" aria-label="Utvikling i registrert formue">
+            <svg id="wealth-chart" viewBox="0 0 620 138" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ff7138" stop-opacity=".24" /><stop offset="100%" stop-color="#ff7138" stop-opacity="0" /></linearGradient>
+              </defs>
+              <g class="chart-grid"><line x1="0" y1="20" x2="620" y2="20" /><line x1="0" y1="64" x2="620" y2="64" /><line x1="0" y1="108" x2="620" y2="108" /></g>
+              <polygon id="wealth-chart-fill" points="" fill="url(#chart-fill)" />
+              <polyline id="wealth-chart-line" points="" fill="none" stroke="#ff7138" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+              <circle id="wealth-chart-point" cx="0" cy="0" r="4" fill="#ff7138" stroke="#181817" stroke-width="2" vector-effect="non-scaling-stroke" />
+            </svg>
+          </div>
+          <div class="chart-labels" aria-hidden="true"><span id="wealth-chart-start">—</span><span id="wealth-chart-end">—</span></div>
+          <div class="record-list" id="wealth-entries"></div>
+          <div class="wealth-foot">
+            <span class="foot-note">Sist registrert <strong id="wealth-last-date">—</strong></span>
+            <span class="foot-note">Lagres privat i Supabase</span>
+          </div>
+        </section>
+
+        <section class="card goal-card card-pad" id="fjell" aria-labelledby="goal-title">
+          <div class="section-heading">
+            <div class="heading-left">
+              <span class="icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 7-14 4 8 2-4 5 10H3Z" /><path d="m8 20 3-6 3 6M16 10l2 3" /></svg>
+              </span>
+              <div class="heading-copy"><h2 id="goal-title">Turer og mål</h2><p>Små steg mot store opplevelser</p></div>
+            </div>
+            <div class="section-actions">
+              <button class="action-button action-button-subtle" type="button" data-create="goals">Nytt mål</button>
+              <button class="action-button" type="button" data-create="hikes">Loggfør tur</button>
+            </div>
+          </div>
+          <div class="goal-content">
+            <div class="goal-target">
+              <div class="mountain-art" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2 20 7-14 4 8 2-4 7 10H2Z" /><path d="m6 20 3-6 3 6M15 13l1.5 2" /></svg>
+              </div>
+              <div><small>Neste store mål</small><strong>Ny 4000-meterstopp</strong></div>
+            </div>
+            <p class="goal-description">Finn en ny topp over 4000 meter og legg den til i turloggen. Et mål å glede seg til.</p>
+            <div class="progress-heading"><span>Planlegging</span><strong>2 av 3 steg</strong></div>
+            <div class="progress-track" role="progressbar" aria-label="Fremdrift i turmålet" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+            <div class="goal-footer"><span>0 turer loggført · eksempel</span><span>Målår 2027</span></div>
+            <h3 class="list-subheading">Mål</h3>
+            <div class="record-list" id="goals-list"></div>
+            <h3 class="list-subheading">Turlogg</h3>
+            <div class="record-list" id="hikes-list"></div>
+          </div>
+        </section>
+
+        <section class="card weather-card card-pad" aria-labelledby="weather-title">
+          <div class="section-heading">
+            <div class="heading-left">
+              <span class="icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+              </span>
+              <div class="heading-copy"><h2 id="weather-title">Vær akkurat nå</h2><p>Bergen og Myrkdalen</p></div>
+            </div>
+            <span class="tag" id="weather-status"><span class="demo-dot" aria-hidden="true"></span>Laster værdata</span>
+          </div>
+          <div class="weather-sites">
+            <article class="weather-place" data-weather-place="bergen" aria-label="Vær for Bergen">
+              <div class="place-top">
+                <strong class="place-name">Bergen</strong>
+                <span class="weather-icon" data-field="icon" aria-hidden="true"></span>
+              </div>
+              <div class="temperature" data-field="temperature">—</div>
+              <div class="weather-summary" data-field="summary">Venter på MET Norway …</div>
+              <div class="sun-times">
+                <span class="sun-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10m-4-1 4 4 4-4M5 20h14" /></svg><span data-field="sunrise">Opp —</span></span>
+                <span class="sun-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V12m-4 1 4-4 4 4M5 4h14" /></svg><span data-field="sunset">Ned —</span></span>
+              </div>
+              <p class="source-error" data-error="forecast" hidden></p>
+              <p class="source-error" data-error="sunrise" hidden></p>
+              <div class="weather-meta"><span data-updated="forecast">Værdata: venter …</span><span data-updated="sunrise">Soltider: venter …</span></div>
+            </article>
+            <article class="weather-place" data-weather-place="myrkdalen" aria-label="Vær for Myrkdalen">
+              <div class="place-top">
+                <strong class="place-name">Myrkdalen</strong>
+                <span class="weather-icon" data-field="icon" aria-hidden="true"></span>
+              </div>
+              <div class="temperature" data-field="temperature">—</div>
+              <div class="weather-summary" data-field="summary">Venter på MET Norway …</div>
+              <div class="sun-times">
+                <span class="sun-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10m-4-1 4 4 4-4M5 20h14" /></svg><span data-field="sunrise">Opp —</span></span>
+                <span class="sun-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V12m-4 1 4-4 4 4M5 4h14" /></svg><span data-field="sunset">Ned —</span></span>
+              </div>
+              <p class="source-error" data-error="forecast" hidden></p>
+              <p class="source-error" data-error="sunrise" hidden></p>
+              <div class="weather-meta"><span data-updated="forecast">Værdata: venter …</span><span data-updated="sunrise">Soltider: venter …</span></div>
+            </article>
+          </div>
+          <div class="source-footer">
+            <span>Værdata: <a href="https://www.met.no/" target="_blank" rel="noreferrer">MET Norway</a></span>
+            <span class="update-line" id="weather-last-check">Kontrollerer kildene …</span>
+          </div>
+        </section>
+
+        <section class="card resort-card card-pad" aria-labelledby="resort-title">
+          <div class="section-heading">
+            <div class="heading-left">
+              <span class="icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 7-14 4 8 2-4 5 10H3Z" /><path d="M12 7.5 14 11" /></svg>
+              </span>
+              <div class="heading-copy"><h2 id="resort-title">Myrkdalen Fjellheiser</h2><p>Fjellforhold og regionalt skredvarsel</p></div>
+            </div>
+            <span class="tag" id="mountain-status"><span class="demo-dot" aria-hidden="true"></span>Laster kilder</span>
+          </div>
+          <div class="resort-status" role="status">
+            <span class="warning-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4m0 4h.01" /></svg>
+              <span id="varsom-status">Henter regionalt skredvarsel …</span>
+            </span>
+            <span class="warning-level" id="varsom-level"></span>
+          </div>
+          <p class="region-note">Skredvarselet gjelder varslingsregionen <strong id="varsom-region">Voss</strong>, ikke selve skianlegget.</p>
+          <p class="warning-summary" id="varsom-summary">Venter på Varsom/NVE …</p>
+          <a class="warning-link" id="varsom-full-link" href="https://www.varsom.no/snoskred/varsling/" target="_blank" rel="noreferrer" hidden>Hele varselet på Varsom ↗</a>
+          <div class="resort-stats" aria-label="Snø- og anleggsforhold fra Fnugg">
+            <div class="resort-stat"><strong id="snow-depth">—</strong><span>Snødybde i løype</span></div>
+            <div class="resort-stat"><strong id="new-snow">—</strong><span>Nysnø i dag</span></div>
+            <div class="resort-stat"><strong id="open-lifts">—</strong><span>Åpne heiser</span></div>
+            <div class="resort-stat"><strong id="open-slopes">—</strong><span>Åpne løyper</span></div>
+          </div>
+          <p class="source-error" id="fnugg-error" hidden></p>
+          <p class="source-error" id="varsom-error" hidden></p>
+          <div class="source-footer resort-source">
+            <span><a href="https://fnugg.no/" target="_blank" rel="noreferrer">Fnugg.no</a> · <a href="https://www.varsom.no/" target="_blank" rel="noreferrer">Varsom / NVE</a></span>
+            <span class="update-line" id="mountain-last-check">Kontrollerer kildene …</span>
+          </div>
+        </section>
+
+        <section class="card todo-card card-pad" id="oppgaver" aria-labelledby="todo-title">
+          <div class="section-heading">
+            <div class="heading-left">
+              <span class="icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+              </span>
+              <div class="heading-copy"><h2 id="todo-title">Gjøremål</h2><p>Det du har på blokka</p></div>
+            </div>
+            <button class="action-button" type="button" data-create="tasks">Ny oppgave</button>
+          </div>
+          <div class="todo-list" id="todo-list"></div>
+        </section>
+
+        <section class="card countdown-card card-pad" aria-labelledby="countdown-title">
+          <div class="section-heading">
+            <div class="heading-left">
+              <span class="icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5M9 2h6m-3 0v3m6.3 1.7 1.4-1.4" /></svg>
+              </span>
+              <div class="heading-copy"><h2 id="countdown-title">Nedtelling</h2><p>Noe å se frem til</p></div>
+            </div>
+            <button class="action-button" type="button" data-create="countdowns">Ny nedtelling</button>
+          </div>
+          <div class="countdown-list" id="countdown-list"></div>
+        </section>
+
+        <section class="card shortcut-card card-pad" id="snarveier" aria-labelledby="shortcut-title">
+          <div class="section-heading">
+            <div class="heading-left">
+              <span class="icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7" /></svg>
+              </span>
+              <div class="heading-copy"><h2 id="shortcut-title">Snarveier</h2><p>Dine favorittlenker</p></div>
+            </div>
+          </div>
+          <button class="action-button shortcut-add" type="button" data-create="dashboard_links">Legg til lenke</button>
+          <nav class="shortcut-list" id="shortcut-list" aria-label="Snarveier til egne nettsider"></nav>
+          <p class="shortcut-hint">Legg til, endre eller fjern dine egne snarveier.</p>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <span><strong>Mitt dashboard</strong> · Personlig oversikt</span>
+        <span>Private data lagres i Supabase</span>
+      </footer>
+    </main>
+
+    <dialog class="editor-dialog" id="editor-dialog" aria-labelledby="editor-title">
+      <form class="editor-form" id="editor-form" novalidate>
+        <div class="dialog-heading">
+          <h2 id="editor-title">Rediger</h2>
+          <button class="icon-button" id="editor-close" type="button" aria-label="Lukk">×</button>
+        </div>
+        <div class="editor-fields" id="editor-fields"></div>
+        <p class="form-error" id="editor-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="action-button action-button-subtle" id="editor-cancel" type="button">Avbryt</button>
+          <button class="action-button" type="submit">Lagre</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script>
+      import "../scripts/dashboard-data.js";
+
+      const today = new Intl.DateTimeFormat("nb-NO", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Europe/Oslo",
+      }).format(new Date());
+      document.getElementById("today-date").textContent = today;
+
+      const timeFormatter = new Intl.DateTimeFormat("nb-NO", {
+        timeZone: "Europe/Oslo",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      function formatSourceTime(value) {
+        if (!value) return "ukjent tidspunkt";
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? "ukjent tidspunkt" : timeFormatter.format(date);
+      }
+
+      function formatWarningDate(value) {
+        if (!value) return "";
+        const datePart = value.slice(0, 10);
+        const date = new Date(`${datePart}T12:00:00Z`);
+        return Number.isNaN(date.getTime())
+          ? ""
+          : new Intl.DateTimeFormat("nb-NO", {
+              timeZone: "Europe/Oslo",
+              day: "numeric",
+              month: "long",
+            }).format(date);
+      }
+
+      function setError(element, message) {
+        element.textContent = message ?? "";
+        element.hidden = !message;
+      }
+
+      async function getApiData(url) {
+        const response = await fetch(url, { headers: { Accept: "application/json" } });
+        let payload;
+        try {
+          payload = await response.json();
+        } catch {
+          throw new Error(`Tjenesten svarte med HTTP ${response.status} og ugyldige data.`);
+        }
+        if (!response.ok) {
+          throw new Error(payload.error ?? `Tjenesten svarte med HTTP ${response.status}.`);
+        }
+        return payload;
+      }
+
+      const weatherIconPaths = {
+        sun: '<circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />',
+        cloud: '<path d="M20 15.5a4.5 4.5 0 0 0-4.5-4.5h-1A6 6 0 1 0 6 18h10a4 4 0 0 0 4-2.5Z" />',
+        rain: '<path d="M20 14.5a4.5 4.5 0 0 0-4.5-4.5h-1A6 6 0 1 0 6 17h10a4 4 0 0 0 4-2.5Z" /><path d="m8 19-1 2m6-2-1 2m6-2-1 2" />',
+        snow: '<path d="M20 14.5a4.5 4.5 0 0 0-4.5-4.5h-1A6 6 0 1 0 6 17h10a4 4 0 0 0 4-2.5Z" /><path d="M8 19v3m-1.3-.8 2.6-1.4m0 1.4-2.6-1.4m8.3 2.2v-3m-1.3.8 2.6 1.4m0-1.4-2.6 1.4" />',
+      };
+
+      function renderWeather(place, result) {
+        const forecast = result.forecast;
+        const sun = result.sun;
+        const temperature = place.querySelector('[data-field="temperature"]');
+        const summary = place.querySelector('[data-field="summary"]');
+        const icon = place.querySelector('[data-field="icon"]');
+        const sunrise = place.querySelector('[data-field="sunrise"]');
+        const sunset = place.querySelector('[data-field="sunset"]');
+
+        if (forecast.data) {
+          temperature.textContent = `${Math.round(forecast.data.temperature)}°`;
+          summary.textContent = forecast.data.summary;
+          const symbol = forecast.data.symbol ?? "";
+          const kind = /snow|sleet/i.test(symbol) ? "snow" : /rain/i.test(symbol) ? "rain" : /cloud|fog/i.test(symbol) ? "cloud" : "sun";
+          icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${weatherIconPaths[kind]}</svg>`;
+        } else {
+          temperature.textContent = "—";
+          summary.textContent = "Værdata ikke tilgjengelig";
+          icon.innerHTML = "";
+        }
+
+        if (sun.data) {
+          sunrise.textContent = `Opp ${sun.data.sunrise ? formatSourceTime(sun.data.sunrise).split(", ").at(-1) : "—"}`;
+          sunset.textContent = `Ned ${sun.data.sunset ? formatSourceTime(sun.data.sunset).split(", ").at(-1) : "—"}`;
+        } else {
+          sunrise.textContent = "Opp —";
+          sunset.textContent = "Ned —";
+        }
+
+        setError(place.querySelector('[data-error="forecast"]'), forecast.error);
+        setError(place.querySelector('[data-error="sunrise"]'), sun.error);
+        place.querySelector('[data-updated="forecast"]').textContent = forecast.data
+          ? `Vær oppdatert ${formatSourceTime(forecast.data.updatedAt)}`
+          : "Værdata ikke tilgjengelig";
+        place.querySelector('[data-updated="sunrise"]').textContent = sun.data
+          ? `Soltider hentet ${formatSourceTime(sun.updatedAt)}`
+          : "Soltider ikke tilgjengelig";
+      }
+
+      async function loadWeather() {
+        const status = document.getElementById("weather-status");
+        try {
+          const payload = await getApiData("/api/weather");
+          let errors = 0;
+          for (const [name, result] of Object.entries(payload.locations)) {
+            const place = document.querySelector(`[data-weather-place="${name}"]`);
+            if (!place) continue;
+            renderWeather(place, result);
+            errors += Number(Boolean(result.forecast.error)) + Number(Boolean(result.sun.error));
+          }
+          status.dataset.state = errors ? "error" : "ok";
+          status.textContent = errors ? `${errors} kildefeil` : "Oppdatert";
+          document.getElementById("weather-last-check").textContent =
+            `Kontrollert ${formatSourceTime(payload.checkedAt)}`;
+        } catch (error) {
+          status.dataset.state = "error";
+          status.textContent = "Værdata utilgjengelig";
+          document.querySelectorAll(".weather-place").forEach((place) => {
+            setError(place.querySelector('[data-error="forecast"]'), "Kunne ikke hente værdata fra MET Norway.");
+            setError(place.querySelector('[data-error="sunrise"]'), "Kunne ikke hente soldata fra MET Norway.");
+          });
+          document.getElementById("weather-last-check").textContent = error.message;
+        }
+      }
+
+      function formatCount(count) {
+        if (count.open === null) return "Ikke oppgitt";
+        return `${count.open}/${count.total ?? "?"}`;
+      }
+
+      function renderWarning(warnings) {
+        const status = document.getElementById("varsom-status");
+        const level = document.getElementById("varsom-level");
+        const summary = document.getElementById("varsom-summary");
+        const fullLink = document.getElementById("varsom-full-link");
+        level.textContent = "";
+        delete level.dataset.danger;
+        fullLink.hidden = true;
+
+        if (warnings.error && !warnings.data) {
+          status.textContent = "Skredvarsel ikke tilgjengelig";
+          summary.textContent = "Faregrad kan ikke bekreftes. Se Varsoms offisielle varsel.";
+          setError(document.getElementById("varsom-error"), warnings.error);
+          return;
+        }
+
+        setError(document.getElementById("varsom-error"), warnings.error);
+        const warning = warnings.data.warning;
+        if (warnings.data.state === "none") {
+          status.textContent = "Ingen publisert varsling for regionen i dag";
+          summary.textContent = "Det finnes ikke et publisert varsel for denne datoen. Manglende varsel betyr ikke bekreftet lav skredfare.";
+          return;
+        }
+        if (warnings.data.state !== "available" || !warning) {
+          status.textContent = "Ingen gyldig faregrad tilgjengelig";
+          summary.textContent = "Varsom/NVE leverte ikke en gyldig faregrad. Behandle dette som manglende varsel.";
+          return;
+        }
+
+        const dangerNames = ["", "Liten", "Moderat", "Betydelig", "Stor", "Meget stor"];
+        status.textContent = `Skredvarsel for region ${warnings.data.region.name}`;
+        level.textContent = `Faregrad ${warning.dangerLevel} · ${dangerNames[warning.dangerLevel]}`;
+        level.dataset.danger = String(warning.dangerLevel);
+        const validDate = formatWarningDate(warning.validFrom);
+        const validity = validDate ? `Gjelder ${validDate}. ` : "";
+        summary.textContent = `${validity}${warning.summary || "Beskrivelse mangler i kildedata."}`;
+        fullLink.hidden = false;
+      }
+
+      async function loadMountain() {
+        const status = document.getElementById("mountain-status");
+        try {
+          const payload = await getApiData("/api/mountain");
+          const fnugg = payload.fnugg;
+          if (fnugg.data) {
+            document.getElementById("snow-depth").textContent =
+              fnugg.data.snowDepth === null ? "Ikke oppgitt" : `${fnugg.data.snowDepth} cm`;
+            document.getElementById("new-snow").textContent =
+              fnugg.data.newSnow === null ? "Ikke oppgitt" : `${fnugg.data.newSnow} cm`;
+            document.getElementById("open-lifts").textContent = formatCount(fnugg.data.lifts);
+            document.getElementById("open-slopes").textContent = formatCount(fnugg.data.slopes);
+          }
+          setError(document.getElementById("fnugg-error"), fnugg.error);
+          if (payload.varsom.data?.region?.name) {
+            document.getElementById("varsom-region").textContent = payload.varsom.data.region.name;
+          }
+          renderWarning(payload.varsom);
+
+          const errors = Number(Boolean(fnugg.error)) + Number(Boolean(payload.varsom.error));
+          status.dataset.state = errors ? "error" : "ok";
+          status.textContent = errors ? `${errors} kildefeil` : "Kilder oppdatert";
+          const fnuggTime = fnugg.data?.updatedAt ?? fnugg.checkedAt;
+          const varsomTime = payload.varsom.data?.updatedAt ?? payload.varsom.checkedAt;
+          document.getElementById("mountain-last-check").textContent =
+            `Fnugg ${formatSourceTime(fnuggTime)} · Varsom ${formatSourceTime(varsomTime)}`;
+        } catch (error) {
+          status.dataset.state = "error";
+          status.textContent = "Kilder utilgjengelige";
+          setError(document.getElementById("fnugg-error"), "Kunne ikke hente anleggsdata fra Fnugg.no.");
+          renderWarning({ error: "Varsom/NVE kunne ikke nås." });
+          document.getElementById("mountain-last-check").textContent = error.message;
+        }
+      }
+
+      await Promise.all([loadWeather(), loadMountain()]);
+    </script>
+  </body>
+</html>
