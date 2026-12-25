@@ -143,6 +143,26 @@
       .text-button { display: inline-flex; align-items: center; gap: 6px; border: 0; padding: 6px 0; background: transparent; color: var(--muted); font-size: 11px; transition: color 160ms ease; }
       .text-button:hover { color: var(--accent); }
       .text-button svg { width: 14px; height: 14px; }
+      .action-button, .icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 113, 56, 0.35);
+        border-radius: 9px;
+        padding: 8px 10px;
+        background: var(--accent-soft);
+        color: #ff9a70;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .action-button:hover, .icon-button:hover { border-color: var(--accent); color: var(--text); }
+      .action-button-subtle { border-color: var(--border); background: transparent; color: var(--muted); }
+      .section-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+      .icon-button { width: 32px; height: 32px; padding: 0; font-size: 19px; }
+      .data-message { margin: 18px 0 0; border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; color: var(--muted); font-size: 12px; }
+      .data-message[data-state="error"], .form-error { border-color: rgba(232, 132, 117, 0.4); color: var(--red); }
+      .data-message[hidden], .form-error[hidden] { display: none; }
       .tag {
         display: inline-flex;
         align-items: center;
@@ -178,9 +198,50 @@
       .wealth-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--border); }
       .foot-note { color: var(--dim); font-size: 10px; }
       .foot-note strong { color: var(--muted); font-weight: 600; }
+      .record-list { display: grid; gap: 7px; }
+      .record-list:empty::after { content: "Ingen registreringer ennå."; color: var(--dim); font-size: 10px; padding: 2px 0 9px; }
+      .data-row { display: flex; min-width: 0; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding: 9px 0; }
+      .data-row:last-child { border-bottom: 0; }
+      .data-row-copy { min-width: 0; flex: 1; }
+      .data-row-copy strong { display: block; overflow: hidden; font-size: 11px; font-weight: 600; text-overflow: ellipsis; }
+      .data-row-copy small { display: block; margin-top: 3px; color: var(--dim); font-size: 9px; line-height: 1.45; overflow-wrap: anywhere; }
+      .data-row-value { flex: 0 0 auto; font-size: 11px; font-variant-numeric: tabular-nums; }
+      .row-actions { display: flex; flex: 0 0 auto; gap: 4px; }
+      .row-actions button { border: 0; padding: 5px 6px; background: transparent; color: var(--muted); font-size: 9px; }
+      .row-actions button:hover { color: var(--accent); }
+      .list-subheading { margin: 13px 0 6px; color: var(--muted); font-size: 10px; font-weight: 700; }
+      .list-subheading:first-child { margin-top: 0; }
+      .wealth-card .record-list { max-height: 225px; overflow-y: auto; padding-right: 4px; }
+      .wealth-card .record-list:empty::after { content: "Legg inn dato, kategori og beløp for å starte oversikten."; }
+      .todo-item { gap: 8px; }
+      .todo-copy { min-width: 0; flex: 1; }
+      .todo-item.is-done .todo-copy strong { color: var(--dim); text-decoration: line-through; }
+      .todo-check { width: 20px; height: 20px; flex: 0 0 auto; }
+      .todo-check svg { width: 12px; height: 12px; }
+      .countdown-list:empty::after { content: "Ingen nedtellinger ennå."; color: var(--dim); font-size: 10px; }
+      .shortcut-add { margin-bottom: 10px; }
+      .shortcut-entry { display: flex; min-width: 0; align-items: center; gap: 5px; }
+      .shortcut-entry .shortcut { min-width: 0; flex: 1; }
+      .shortcut-entry .row-actions { flex-direction: column; }
+      .shortcut-entry .row-actions button { padding: 4px; }
+      .shortcut-list:empty::after { content: "Ingen snarveier ennå."; color: var(--dim); font-size: 10px; }
+
+      .editor-dialog { width: min(460px, calc(100% - 28px)); max-height: min(90vh, 720px); overflow: auto; border: 1px solid var(--border); border-radius: 18px; padding: 0; background: var(--surface); color: var(--text); box-shadow: 0 20px 70px rgba(0, 0, 0, 0.55); }
+      .editor-dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); }
+      .editor-form { display: grid; gap: 15px; padding: 22px; }
+      .dialog-heading, .dialog-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .dialog-heading h2 { margin: 0; font-family: Manrope, sans-serif; font-size: 18px; }
+      .dialog-actions { justify-content: flex-end; padding-top: 4px; }
+      .editor-fields { display: grid; gap: 12px; }
+      .editor-field { display: grid; gap: 5px; color: var(--muted); font-size: 11px; }
+      .editor-field input, .editor-field textarea { width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 10px 11px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+      .editor-field textarea { min-height: 90px; resize: vertical; }
+      .editor-field input:focus, .editor-field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .form-error { margin: 0; font-size: 11px; line-height: 1.5; }
 
       .goal-card { display: flex; flex-direction: column; }
       .goal-content { display: flex; flex: 1; flex-direction: column; justify-content: center; }
+      .goal-target, .goal-description, .progress-heading, .progress-track, .goal-footer { display: none; }
       .goal-target { display: flex; align-items: center; gap: 15px; margin: 8px 0 17px; }
       .mountain-art { display: grid; width: 58px; height: 58px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255, 113, 56, 0.18); border-radius: 16px; background: linear-gradient(145deg, rgba(255, 113, 56, 0.14), rgba(255, 113, 56, 0.035)); color: var(--accent); }
       .mountain-art svg { width: 28px; height: 28px; }
@@ -307,6 +368,8 @@
         .card-pad { padding: 17px; }
         .goal-content { min-height: 205px; }
         .shortcut-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #fjell .section-heading { align-items: flex-start; flex-wrap: wrap; }
+        #fjell .section-actions { width: 100%; justify-content: flex-start; margin-left: 47px; }
       }
       @media (max-width: 410px) {
         .shell { width: calc(100% - 24px); }
@@ -364,6 +427,7 @@
           <span id="today-date">Dato</span>
         </div>
       </section>
+      <p class="data-message" id="dashboard-data-message" role="status" aria-live="polite" hidden></p>
 
       <div class="dashboard-grid">
         <section class="card wealth-card card-pad" aria-labelledby="wealth-title">
@@ -374,39 +438,40 @@
               </span>
               <div class="heading-copy"><h2 id="wealth-title">Formue</h2><p>Oversikt over registrerte verdier</p></div>
             </div>
-            <span class="tag"><span class="demo-dot" aria-hidden="true"></span>Eksempeldata</span>
+            <button class="action-button" type="button" data-create="wealth_entries">Legg til beløp</button>
           </div>
           <div class="wealth-summary">
             <div>
-              <div class="amount-label">Eksempel på samlet formue</div>
+              <div class="amount-label">Samlet formue · siste verdi per kategori</div>
               <div class="amount-row">
-                <strong class="amount" id="wealth-amount" data-value="Eksempelverdi">Eksempelverdi</strong>
-                <button class="visibility-button" id="toggle-wealth" type="button" aria-label="Skjul eksempelverdien" aria-pressed="false">
+                <strong class="amount" id="wealth-amount">—</strong>
+                <button class="visibility-button" id="toggle-wealth" type="button" aria-label="Skjul beløpet" aria-pressed="false">
                   <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
                 </button>
               </div>
               <span class="change">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15 6-6 4 4 6-7" /><path d="M14 6h6v6" /></svg>
-                <span style="color: var(--dim); font-weight: 400;">Eksempel på utvikling over tid</span>
+                <span id="wealth-trend" style="color: var(--dim); font-weight: 400;">Utvikling vises når du registrerer verdier</span>
               </span>
             </div>
-            <button class="period-select" type="button" aria-label="Valgt tidsperiode">Siste 12 mnd.⌄</button>
+            <span class="tag">NOK</span>
           </div>
-          <div class="chart-wrap" role="img" aria-label="Eksempeldiagram: formuen øker gradvis gjennom året">
-            <svg viewBox="0 0 620 138" preserveAspectRatio="none" aria-hidden="true">
+          <div class="chart-wrap" id="wealth-chart-wrap" role="img" aria-label="Utvikling i registrert formue">
+            <svg id="wealth-chart" viewBox="0 0 620 138" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ff7138" stop-opacity=".24" /><stop offset="100%" stop-color="#ff7138" stop-opacity="0" /></linearGradient>
               </defs>
               <g class="chart-grid"><line x1="0" y1="20" x2="620" y2="20" /><line x1="0" y1="64" x2="620" y2="64" /><line x1="0" y1="108" x2="620" y2="108" /></g>
-              <path d="M0 108 C32 101 40 95 69 98 S112 81 137 86 S181 71 206 77 S250 66 275 69 S318 51 344 59 S385 46 412 51 S454 40 481 42 S525 25 550 32 S590 16 620 19 L620 138 L0 138Z" fill="url(#chart-fill)" />
-              <path d="M0 108 C32 101 40 95 69 98 S112 81 137 86 S181 71 206 77 S250 66 275 69 S318 51 344 59 S385 46 412 51 S454 40 481 42 S525 25 550 32 S590 16 620 19" fill="none" stroke="#ff7138" stroke-width="2.5" vector-effect="non-scaling-stroke" />
-              <circle cx="620" cy="19" r="4" fill="#ff7138" stroke="#181817" stroke-width="2" vector-effect="non-scaling-stroke" />
+              <polygon id="wealth-chart-fill" points="" fill="url(#chart-fill)" />
+              <polyline id="wealth-chart-line" points="" fill="none" stroke="#ff7138" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+              <circle id="wealth-chart-point" cx="0" cy="0" r="4" fill="#ff7138" stroke="#181817" stroke-width="2" vector-effect="non-scaling-stroke" />
             </svg>
           </div>
-          <div class="chart-labels" aria-hidden="true"><span>Jan</span><span>Mar</span><span>Mai</span><span>Jul</span><span>Sep</span><span>Nov</span></div>
+          <div class="chart-labels" aria-hidden="true"><span id="wealth-chart-start">—</span><span id="wealth-chart-end">—</span></div>
+          <div class="record-list" id="wealth-entries"></div>
           <div class="wealth-foot">
-            <span class="foot-note">Sist registrert <strong>i dag</strong></span>
-            <span class="foot-note">Eksempel · lagres ikke</span>
+            <span class="foot-note">Sist registrert <strong id="wealth-last-date">—</strong></span>
+            <span class="foot-note">Lagres privat i Supabase</span>
           </div>
         </section>
 
@@ -418,7 +483,10 @@
               </span>
               <div class="heading-copy"><h2 id="goal-title">Turer og mål</h2><p>Små steg mot store opplevelser</p></div>
             </div>
-            <span class="tag">2027</span>
+            <div class="section-actions">
+              <button class="action-button action-button-subtle" type="button" data-create="goals">Nytt mål</button>
+              <button class="action-button" type="button" data-create="hikes">Loggfør tur</button>
+            </div>
           </div>
           <div class="goal-content">
             <div class="goal-target">
@@ -431,6 +499,10 @@
             <div class="progress-heading"><span>Planlegging</span><strong>2 av 3 steg</strong></div>
             <div class="progress-track" role="progressbar" aria-label="Fremdrift i turmålet" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"><span></span></div>
             <div class="goal-footer"><span>0 turer loggført · eksempel</span><span>Målår 2027</span></div>
+            <h3 class="list-subheading">Mål</h3>
+            <div class="record-list" id="goals-list"></div>
+            <h3 class="list-subheading">Turlogg</h3>
+            <div class="record-list" id="hikes-list"></div>
           </div>
         </section>
 
@@ -524,25 +596,9 @@
               </span>
               <div class="heading-copy"><h2 id="todo-title">Gjøremål</h2><p>Det du har på blokka</p></div>
             </div>
-            <span class="tag">3 oppgaver</span>
+            <button class="action-button" type="button" data-create="tasks">Ny oppgave</button>
           </div>
-          <div class="todo-list">
-            <div class="todo-item">
-              <button class="todo-check" type="button" aria-label="Marker «Bestille service på bilen» som utført" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 3 3 7-7" /></svg></button>
-              <div class="todo-copy"><strong>Bestille service på bilen</strong><small>Praktisk</small></div>
-              <span class="due urgent">I morgen</span>
-            </div>
-            <div class="todo-item">
-              <button class="todo-check" type="button" aria-label="Marker «Planlegge vintertur» som utført" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 3 3 7-7" /></svg></button>
-              <div class="todo-copy"><strong>Planlegge vintertur</strong><small>Fritid</small></div>
-              <span class="due">28. des.</span>
-            </div>
-            <div class="todo-item">
-              <button class="todo-check" type="button" aria-label="Marker «Oppdatere budsjett» som utført" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 3 3 7-7" /></svg></button>
-              <div class="todo-copy"><strong>Oppdatere budsjett</strong><small>Økonomi</small></div>
-              <span class="due">3. jan.</span>
-            </div>
-          </div>
+          <div class="todo-list" id="todo-list"></div>
         </section>
 
         <section class="card countdown-card card-pad" aria-labelledby="countdown-title">
@@ -553,19 +609,9 @@
               </span>
               <div class="heading-copy"><h2 id="countdown-title">Nedtelling</h2><p>Noe å se frem til</p></div>
             </div>
+            <button class="action-button" type="button" data-create="countdowns">Ny nedtelling</button>
           </div>
-          <div class="countdown-list">
-            <div class="countdown-item">
-              <div class="countdown-date"><strong>18</strong><span>jan</span></div>
-              <div class="countdown-copy"><strong>Helgetur til fjells</strong><small>En pause i vinteren</small></div>
-              <div class="countdown-days"><strong>24</strong><span>dager igjen</span></div>
-            </div>
-            <div class="countdown-item">
-              <div class="countdown-date"><strong>01</strong><span>jun</span></div>
-              <div class="countdown-copy"><strong>Sommersesongen</strong><small>Nye stier å utforske</small></div>
-              <div class="countdown-days"><strong>158</strong><span>dager igjen</span></div>
-            </div>
-          </div>
+          <div class="countdown-list" id="countdown-list"></div>
         </section>
 
         <section class="card shortcut-card card-pad" id="snarveier" aria-labelledby="shortcut-title">
@@ -577,68 +623,35 @@
               <div class="heading-copy"><h2 id="shortcut-title">Snarveier</h2><p>Dine favorittlenker</p></div>
             </div>
           </div>
-          <nav class="shortcut-list" aria-label="Snarveier til egne nettsider">
-            <a class="shortcut" href="#" data-placeholder-link aria-label="Friluftsliv, lenke legges til senere">
-              <span class="shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 7-14 4 8 2-4 5 10H3Z" /></svg></span>
-              <span class="shortcut-label">Friluftsliv</span>
-              <svg class="shortcut-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
-            </a>
-            <a class="shortcut" href="#" data-placeholder-link aria-label="Prosjekter, lenke legges til senere">
-              <span class="shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4V2m8 2V2M3 9h18" /></svg></span>
-              <span class="shortcut-label">Prosjekter</span>
-              <svg class="shortcut-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
-            </a>
-            <a class="shortcut" href="#" data-placeholder-link aria-label="Notater, lenke legges til senere">
-              <span class="shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8m-8 4h8" /></svg></span>
-              <span class="shortcut-label">Notater</span>
-              <svg class="shortcut-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
-            </a>
-            <a class="shortcut" href="#" data-placeholder-link aria-label="Legg til lenke, lenke legges til senere">
-              <span class="shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-7-7h14" /></svg></span>
-              <span class="shortcut-label">Din lenke</span>
-              <svg class="shortcut-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
-            </a>
-          </nav>
-          <p class="shortcut-hint">Lenker endres enkelt når du legger til dine egne nettsider.</p>
+          <button class="action-button shortcut-add" type="button" data-create="dashboard_links">Legg til lenke</button>
+          <nav class="shortcut-list" id="shortcut-list" aria-label="Snarveier til egne nettsider"></nav>
+          <p class="shortcut-hint">Legg til, endre eller fjern dine egne snarveier.</p>
         </section>
       </div>
 
       <footer class="footer">
         <span><strong>Mitt dashboard</strong> · Personlig oversikt</span>
-        <span>Prototype med eksempeldata · Ingen informasjon lagres</span>
+        <span>Private data lagres i Supabase</span>
       </footer>
     </main>
 
+    <dialog class="editor-dialog" id="editor-dialog" aria-labelledby="editor-title">
+      <form class="editor-form" id="editor-form" novalidate>
+        <div class="dialog-heading">
+          <h2 id="editor-title">Rediger</h2>
+          <button class="icon-button" id="editor-close" type="button" aria-label="Lukk">×</button>
+        </div>
+        <div class="editor-fields" id="editor-fields"></div>
+        <p class="form-error" id="editor-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="action-button action-button-subtle" id="editor-cancel" type="button">Avbryt</button>
+          <button class="action-button" type="submit">Lagre</button>
+        </div>
+      </form>
+    </dialog>
+
     <script>
-      const wealthAmount = document.getElementById("wealth-amount");
-      const visibilityButton = document.getElementById("toggle-wealth");
-      const eyeIcon = document.getElementById("eye-icon");
-
-      visibilityButton.addEventListener("click", () => {
-        const hidden = visibilityButton.getAttribute("aria-pressed") !== "true";
-        visibilityButton.setAttribute("aria-pressed", String(hidden));
-        visibilityButton.setAttribute("aria-label", hidden ? "Vis eksempelverdien" : "Skjul eksempelverdien");
-        wealthAmount.textContent = hidden ? "••••••" : wealthAmount.dataset.value;
-        eyeIcon.innerHTML = hidden
-          ? '<path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4.1-.9" />'
-          : '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" />';
-      });
-
-      document.querySelectorAll(".todo-check").forEach((button) => {
-        button.addEventListener("click", () => {
-          const item = button.closest(".todo-item");
-          const done = item.classList.toggle("is-done");
-          button.setAttribute("aria-pressed", String(done));
-          button.setAttribute(
-            "aria-label",
-            `Marker «${item.querySelector(".todo-copy strong").textContent}» som ${done ? "ikke utført" : "utført"}`,
-          );
-        });
-      });
-
-      document.querySelectorAll("[data-placeholder-link]").forEach((link) => {
-        link.addEventListener("click", (event) => event.preventDefault());
-      });
+      import "../scripts/dashboard-data.js";
 
       const today = new Intl.DateTimeFormat("nb-NO", {
         weekday: "long",

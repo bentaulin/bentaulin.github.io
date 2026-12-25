@@ -141,7 +141,11 @@ async function refreshSession(config, refreshToken) {
     const session = await readJson(response);
     if (!hasSessionTokens(session) || !session.user) return { state: "unavailable" };
     return isDashboardOwner(session.user, config.ownerEmail)
-      ? { state: "owner", cookies: sessionCookies(session) }
+      ? {
+          state: "owner",
+          cookies: sessionCookies(session),
+          accessToken: session.access_token,
+        }
       : { state: "denied" };
   } catch {
     return { state: "unavailable" };
@@ -155,7 +159,9 @@ export async function authenticateRequest(request, env) {
   const { accessToken, refreshToken } = readSessionCookies(request);
   if (accessToken) {
     const verification = await verifyAccessToken(config, accessToken);
-    if (verification.state === "owner") return { state: "owner", cookies: [] };
+    if (verification.state === "owner") {
+      return { state: "owner", cookies: [], accessToken };
+    }
     if (verification.state === "denied") {
       return { state: "denied", cookies: clearedSessionCookies() };
     }
@@ -193,7 +199,11 @@ export async function signInWithPassword(env, email, password) {
     if (!hasSessionTokens(session) || !isDashboardOwner(session.user, config.ownerEmail)) {
       return { state: "denied" };
     }
-    return { state: "owner", cookies: sessionCookies(session) };
+    return {
+      state: "owner",
+      cookies: sessionCookies(session),
+      accessToken: session.access_token,
+    }
   } catch {
     return { state: "unavailable" };
   }

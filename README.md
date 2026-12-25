@@ -1,8 +1,8 @@
 # Personlig dashboard
 
-Personlig dashboard bygget med Astro og Cloudflare Pages. Dashboard og
-datakilde-API-er er stengt bak Supabase-innlogging. Startsiden viser fortsatt
-eksempelinnhold for private områder; ingen personlige data er koblet til ennå.
+Personlig dashboard bygget med Astro og Cloudflare Pages. Dashboard og datakilde-API-er er stengt bak Supabase-innlogging. Formue,
+turlogg, mål, gjøremål, nedtellinger og snarveier kan redigeres i dashboardet
+og lagres privat i Supabase.
 
 ## Lokal utvikling
 
@@ -41,10 +41,9 @@ produksjonsbygget kjøres med `npm run build`.
 2. Sett `app_metadata.dashboard_owner` til JSON-verdien `true` for denne
    brukeren i Supabase. Innloggingen krever både denne admin-styrte markøren
    og e-postadressen i `DASHBOARD_OWNER_EMAIL`; `user_metadata` brukes ikke.
-3. Kjør migrasjonen `supabase/migrations/20261225132700_dashboard_owner.sql`.
-   Den oppretter `public.is_dashboard_owner()` for RLS-regler. Ingen
-   datatabeller for personlige opplysninger finnes ennå; hver slik tabell må
-   slå på RLS og bruke denne funksjonen i sine policies før data legges inn.
+3. Kjør migrasjonene i `supabase/migrations/` i datoorden. Den første
+   oppretter `public.is_dashboard_owner()`; den andre oppretter dashboardets
+   tabeller og eierbegrensede RLS-regler.
 
 ```sql
 update auth.users
@@ -60,6 +59,24 @@ oppdatert økt.
 Passord og Supabase-nøkler sendes bare til Pages Functions over HTTPS.
 Sesjonscookies er `HttpOnly`, `Secure`, `SameSite=Lax`; tilgang verifiseres
 mot Supabase Auth, og ugyldige eller utløpte økter får ikke tilgang.
+
+## Dashboarddata
+
+Kjør også den nye migrasjonen
+`supabase/migrations/20261225145000_dashboard_data.sql` i Supabase SQL Editor
+før du bruker redigeringsknappene. Den oppretter tabeller for formuesposter,
+turer, mål, oppgaver, nedtellinger og snarveier. Alle tabellene har RLS aktivert
+og krever både eierens bruker-ID og den admin-styrte eiermerkingen.
+
+Bruk **Legg til beløp**, **Loggfør tur**, **Nytt mål**, **Ny oppgave**,
+**Ny nedtelling** og **Legg til lenke** i dashboardet. Hver registrering kan
+endres eller slettes. Oppgaver kan også krysses av. Formue summeres med siste
+registrerte verdi per kategori; tidligere registreringer beholdes for
+utviklingsgrafen. Beløp kan skjules i nettleseren.
+
+Dashboardets data-API bruker eierens Supabase access token sammen med
+`SUPABASE_ANON_KEY`; ingen service-role-nøkkel brukes. Hvis tabellene mangler
+eller migrasjonen ikke er kjørt, viser dashboardet en tydelig lagringsfeil.
 
 ## Eksterne datakilder
 

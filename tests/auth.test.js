@@ -19,6 +19,7 @@ function context(url, { method = "GET", headers = {}, body } = {}, bindings = en
   return {
     request: new Request(url, { method, headers, body }),
     env: bindings,
+    data: {},
     next: async () => new Response("private dashboard", {
       headers: { "Cache-Control": "public, max-age=3600" },
     }),
@@ -77,6 +78,7 @@ test("owner session is checked with Supabase and private responses are not cache
     );
     const response = await middleware(requestContext);
     assert.equal(response.status, 200);
+    assert.equal(requestContext.data.dashboardAccessToken, "access-token-test");
     assert.equal(await response.text(), "private dashboard");
     assert.equal(response.headers.get("Cache-Control"), "private, no-store, max-age=0");
     assert.equal(response.headers.get("X-Frame-Options"), "DENY");
@@ -167,12 +169,14 @@ test("expired access token is refreshed and rotated cookies are returned", async
     }
     throw new Error(`Unexpected Supabase route ${url.pathname}`);
   }, async () => {
-    const response = await middleware(context("https://dashboard.example/", {
+    const requestContext = context("https://dashboard.example/", {
       headers: {
         Cookie: "__Host-dashboard-access=expired; __Host-dashboard-refresh=refresh-token-test",
       },
-    }));
+    });
+    const response = await middleware(requestContext);
     assert.equal(response.status, 200);
+    assert.equal(requestContext.data.dashboardAccessToken, "rotated-access");
     const cookies = response.headers.getSetCookie();
     assert.equal(cookies.length, 2);
     assert.ok(cookies.some((cookie) => cookie.includes("rotated-access")));

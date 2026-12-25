@@ -67,6 +67,9 @@ export async function onRequest(context) {
     return deniedResponse(request, auth.state, auth.cookies);
   }
 
+  context.data ??= {};
+  context.data.dashboardAccessToken = auth.accessToken;
+
   if (url.pathname.startsWith("/api/") && UNSAFE_METHODS.has(request.method) && !hasSameOrigin(request)) {
     return secureResponse(Response.json({ error: "Forespørselen ble avvist." }, { status: 403 }));
   }
