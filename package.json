@@ -1,0 +1,25 @@
+{
+  "name": "personal-dashboard",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "npm run build && wrangler pages dev dist",
+    "dev:pages": "npm run dev",
+    "build": "astro build",
+    "preview": "npm run dev",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "astro": "^7.5.3",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
+  }
+}
