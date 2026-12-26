@@ -113,10 +113,17 @@
       .welcome h1 { margin: 4px 0 7px; font-family: Manrope, sans-serif; font-size: clamp(29px, 3.5vw, 40px); font-weight: 700; letter-spacing: -0.065em; line-height: 1.15; }
       .welcome p { margin: 0; color: var(--muted); font-size: 14px; }
       .welcome-kicker { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+      .welcome-tools { display: flex; align-items: center; gap: 12px; }
       .date-chip { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
       .date-chip svg { width: 16px; height: 16px; color: var(--accent); }
 
       .dashboard-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+      .dashboard-grid.is-reordering .card { cursor: grab; }
+      .dashboard-grid .card.is-dragging { opacity: 0.45; }
+      .dashboard-grid .card.is-drop-target { outline: 2px dashed var(--accent); outline-offset: -5px; }
+      .reorder-controls { display: flex; flex: 0 0 auto; gap: 4px; }
+      .reorder-controls[hidden] { display: none; }
+      .reorder-controls button:disabled { cursor: not-allowed; opacity: 0.35; }
       .card {
         min-width: 0;
         overflow: hidden;
@@ -422,15 +429,18 @@
           <h1 id="welcome-title">God dag <span aria-hidden="true">✳</span></h1>
           <p>En rolig oversikt over det som betyr noe for deg.</p>
         </div>
-        <div class="date-chip" aria-label="Dato">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
-          <span id="today-date">Dato</span>
+        <div class="welcome-tools">
+          <button class="action-button action-button-subtle" id="reorder-cards" type="button" aria-pressed="false">Ordne bokser</button>
+          <div class="date-chip" aria-label="Dato">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
+            <span id="today-date">Dato</span>
+          </div>
         </div>
       </section>
       <p class="data-message" id="dashboard-data-message" role="status" aria-live="polite" hidden></p>
 
       <div class="dashboard-grid">
-        <section class="card wealth-card card-pad" aria-labelledby="wealth-title">
+        <section class="card wealth-card card-pad" data-dashboard-card="wealth" aria-labelledby="wealth-title">
           <div class="section-heading">
             <div class="heading-left">
               <span class="icon-wrap" aria-hidden="true">
@@ -475,7 +485,7 @@
           </div>
         </section>
 
-        <section class="card goal-card card-pad" id="fjell" aria-labelledby="goal-title">
+        <section class="card goal-card card-pad" id="fjell" data-dashboard-card="goals" aria-labelledby="goal-title">
           <div class="section-heading">
             <div class="heading-left">
               <span class="icon-wrap" aria-hidden="true">
@@ -506,7 +516,7 @@
           </div>
         </section>
 
-        <section class="card weather-card card-pad" aria-labelledby="weather-title">
+        <section class="card weather-card card-pad" data-dashboard-card="weather" aria-labelledby="weather-title">
           <div class="section-heading">
             <div class="heading-left">
               <span class="icon-wrap" aria-hidden="true">
@@ -554,7 +564,7 @@
           </div>
         </section>
 
-        <section class="card resort-card card-pad" aria-labelledby="resort-title">
+        <section class="card resort-card card-pad" data-dashboard-card="resort" aria-labelledby="resort-title">
           <div class="section-heading">
             <div class="heading-left">
               <span class="icon-wrap" aria-hidden="true">
@@ -588,7 +598,7 @@
           </div>
         </section>
 
-        <section class="card todo-card card-pad" id="oppgaver" aria-labelledby="todo-title">
+        <section class="card todo-card card-pad" id="oppgaver" data-dashboard-card="tasks" aria-labelledby="todo-title">
           <div class="section-heading">
             <div class="heading-left">
               <span class="icon-wrap" aria-hidden="true">
@@ -601,7 +611,7 @@
           <div class="todo-list" id="todo-list"></div>
         </section>
 
-        <section class="card countdown-card card-pad" aria-labelledby="countdown-title">
+        <section class="card countdown-card card-pad" data-dashboard-card="countdowns" aria-labelledby="countdown-title">
           <div class="section-heading">
             <div class="heading-left">
               <span class="icon-wrap" aria-hidden="true">
@@ -614,7 +624,7 @@
           <div class="countdown-list" id="countdown-list"></div>
         </section>
 
-        <section class="card shortcut-card card-pad" id="snarveier" aria-labelledby="shortcut-title">
+        <section class="card shortcut-card card-pad" id="snarveier" data-dashboard-card="shortcuts" aria-labelledby="shortcut-title">
           <div class="section-heading">
             <div class="heading-left">
               <span class="icon-wrap" aria-hidden="true">
@@ -661,6 +671,124 @@
         timeZone: "Europe/Oslo",
       }).format(new Date());
       document.getElementById("today-date").textContent = today;
+
+      const dashboardGrid = document.querySelector(".dashboard-grid");
+      const reorderToggle = document.getElementById("reorder-cards");
+      const cardOrderStorageKey = "dashboard-card-order";
+      const dashboardCards = [...dashboardGrid.querySelectorAll(":scope > [data-dashboard-card]")];
+      let draggedCard = null;
+      let reorderMode = false;
+
+      function saveCardOrder() {
+        try {
+          localStorage.setItem(cardOrderStorageKey, JSON.stringify(
+            [...dashboardGrid.children].map((card) => card.dataset.dashboardCard),
+          ));
+        } catch {}
+      }
+
+      function applySavedCardOrder() {
+        try {
+          const savedOrder = JSON.parse(localStorage.getItem(cardOrderStorageKey) ?? "[]");
+          if (!Array.isArray(savedOrder)) return;
+          const cardsById = new Map(dashboardCards.map((card) => [card.dataset.dashboardCard, card]));
+          for (const id of savedOrder) {
+            const card = cardsById.get(id);
+            if (card) {
+              dashboardGrid.append(card);
+              cardsById.delete(id);
+            }
+          }
+          for (const card of cardsById.values()) dashboardGrid.append(card);
+        } catch {}
+      }
+
+      function updateMoveButtons() {
+        const cards = [...dashboardGrid.children];
+        cards.forEach((card, index) => {
+          const buttons = card.querySelectorAll("[data-reorder-direction]");
+          buttons.forEach((button) => {
+            button.disabled = button.dataset.reorderDirection === "-1"
+              ? index === 0
+              : index === cards.length - 1;
+          });
+        });
+      }
+
+      function toggleReorderMode() {
+        reorderMode = !reorderMode;
+        dashboardGrid.classList.toggle("is-reordering", reorderMode);
+        reorderToggle.setAttribute("aria-pressed", String(reorderMode));
+        reorderToggle.textContent = reorderMode ? "Ferdig" : "Ordne bokser";
+        for (const card of dashboardCards) {
+          card.draggable = reorderMode;
+          card.querySelector(".reorder-controls")?.remove();
+          if (!reorderMode) continue;
+
+          const title = card.querySelector("h2")?.textContent.trim() ?? "boks";
+          const controls = document.createElement("div");
+          controls.className = "reorder-controls";
+          for (const [direction, label] of [[-1, "Flytt opp"], [1, "Flytt ned"]]) {
+            const button = document.createElement("button");
+            button.className = "icon-button";
+            button.type = "button";
+            button.textContent = direction < 0 ? "↑" : "↓";
+            button.dataset.reorderDirection = String(direction);
+            button.setAttribute("aria-label", `${label}: ${title}`);
+            controls.append(button);
+          }
+          card.querySelector(".section-heading").append(controls);
+        }
+        updateMoveButtons();
+      }
+
+      applySavedCardOrder();
+      reorderToggle.addEventListener("click", toggleReorderMode);
+      dashboardGrid.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-reorder-direction]");
+        if (!button) return;
+        const card = button.closest("[data-dashboard-card]");
+        const cards = [...dashboardGrid.children];
+        const index = cards.indexOf(card);
+        const direction = Number(button.dataset.reorderDirection);
+        if (direction < 0 && index > 0) dashboardGrid.insertBefore(card, cards[index - 1]);
+        if (direction > 0 && index < cards.length - 1) {
+          dashboardGrid.insertBefore(card, cards[index + 2] ?? null);
+        }
+        saveCardOrder();
+        updateMoveButtons();
+      });
+      dashboardGrid.addEventListener("dragstart", (event) => {
+        const card = event.target.closest("[data-dashboard-card]");
+        if (!reorderMode || !card) return;
+        draggedCard = card;
+        card.classList.add("is-dragging");
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", card.dataset.dashboardCard);
+      });
+      dashboardGrid.addEventListener("dragover", (event) => {
+        if (!reorderMode || !draggedCard) return;
+        const target = event.target.closest("[data-dashboard-card]");
+        if (!target || target === draggedCard) return;
+        event.preventDefault();
+        dashboardCards.forEach((card) => card.classList.toggle("is-drop-target", card === target));
+      });
+      dashboardGrid.addEventListener("drop", (event) => {
+        if (!reorderMode || !draggedCard) return;
+        const target = event.target.closest("[data-dashboard-card]");
+        if (!target || target === draggedCard) return;
+        event.preventDefault();
+        const cards = [...dashboardGrid.children];
+        const sourceIndex = cards.indexOf(draggedCard);
+        const targetIndex = cards.indexOf(target);
+        dashboardGrid.insertBefore(draggedCard, sourceIndex < targetIndex ? target.nextElementSibling : target);
+        saveCardOrder();
+        updateMoveButtons();
+      });
+      dashboardGrid.addEventListener("dragend", () => {
+        dashboardCards.forEach((card) => card.classList.remove("is-dragging", "is-drop-target"));
+        draggedCard = null;
+      });
 
       const timeFormatter = new Intl.DateTimeFormat("nb-NO", {
         timeZone: "Europe/Oslo",
